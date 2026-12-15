@@ -13,6 +13,8 @@ local ignitelimited = RDamage.IgniteLimited
 local stopignitelimited = RDamage.StopLimitedFire
 
 local isfiredamage = RDamage.IsFireDamageType
+-- Needs fresh Reforger Base, without it bullets in a burning vehicle hit everyone like before.
+local isbulletdamage = RDamage.IsBulletDamageType or function() return false end
 local issmalldamage = RDamage.IsSmallDamageType
 local ismeleedamage = RDamage.IsMeleeDamageType
 local iscollisiondamage = RDamage.IsCollisionDamageType
@@ -197,6 +199,7 @@ local function LVS_CalcDamage(self, dmginfo)
     local isExplosion       = dmginfo:IsExplosionDamage()
     
     local isFireDamage      = isfiredamage(self, dmgType)
+    local isCrewFire        = isFireDamage and not isbulletdamage(dmgType) -- bullets in a burning vehicle hit only who they hit
     local isCollisionDamage = iscollisiondamage(dmgType)
     local isSmallDamage     = issmalldamage(dmgType)
     local isMeleeDamage     = ismeleedamage(dmgType)
@@ -211,7 +214,7 @@ local function LVS_CalcDamage(self, dmginfo)
     local isMine            = false
     
     if self.NotExploded and not self.GonnaExplode then
-        if isFireDamage then
+        if isCrewFire then
             local pDamage = DamageInfo()
             pDamage:SetDamage(rand(1, 5))
             pDamage:SetDamagePosition(self:GetPos())
@@ -281,10 +284,8 @@ local function LVS_CalcDamage(self, dmginfo)
     end
 
     
-    if not isFireDamage then
-        rotorsGetDamage(self, dmginfo)
-        handleRayDamage(self, dmginfo)
-    end
+    if not isFireDamage then rotorsGetDamage(self, dmginfo) end
+    if not isCrewFire then handleRayDamage(self, dmginfo) end
 
     if isFireDamage and not isMine then
         self:ReforgerCleanDecals() -- for optimization of VFire
@@ -293,7 +294,7 @@ local function LVS_CalcDamage(self, dmginfo)
             (isArmored and self:IsOnFire()) or
             (not isArmored)
 
-        if shouldDamagePlayers then
+        if shouldDamagePlayers and isCrewFire then
             applyPlayersDamage(self, dmginfo)
         end
 
