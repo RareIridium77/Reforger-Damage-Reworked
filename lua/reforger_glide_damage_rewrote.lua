@@ -29,19 +29,22 @@ local isnumber = isnumber
 local IsValid  = IsValid
 
 local VehicleTypes = Glide.VEHICLE_TYPE
-local VehicleType_Reduce = {
-    [VehicleTypes.CAR] = 0.05,
-    [VehicleTypes.MOTORCYCLE] = 0.05,
-    [VehicleTypes.TANK] = 0.05,
-    [VehicleTypes.HELICOPTER] = 0.075,
-    [VehicleTypes.PLANE] = 0.075,
-    [VehicleTypes.BOAT] = 0.05,
-    [VehicleTypes.UNDEFINED] = 0.05,
+local CFG = Reforger.DamageConfig.Glide -- live convars, see reforger_bdamage_convars.lua
+
+local SmallDamageFields = {
+    [VehicleTypes.CAR] = "SmallCar",
+    [VehicleTypes.MOTORCYCLE] = "SmallMotorcycle",
+    [VehicleTypes.TANK] = "SmallTank",
+    [VehicleTypes.HELICOPTER] = "SmallHelicopter",
+    [VehicleTypes.PLANE] = "SmallPlane",
+    [VehicleTypes.BOAT] = "SmallBoat",
+    [VehicleTypes.UNDEFINED] = "SmallUndefined",
 }
 
 local function Glide_GetReducedDamage(self, dmg)
     if not IsValid(self) or not self.VehicleType then return dmg end
-    return dmg * (VehicleType_Reduce[self.VehicleType] or 1)
+    local field = SmallDamageFields[self.VehicleType]
+    return dmg * (field and CFG[field] or 1)
 end
 
 local function Glide_OnTakeDamage( self, dmginfo )
@@ -72,7 +75,7 @@ local function Glide_OnTakeDamage( self, dmginfo )
         local multiplier = 1
 
         if self.VehicleType == VehicleTypes.MOTORCYCLE then -- special situation for motorcycle
-            multiplier = 3
+            multiplier = CFG.EngineMotorcycle
         end
 
         dmginfo:SetDamageForce(Vector(0, 0, 0))
@@ -95,7 +98,7 @@ local function Glide_OnTakeDamage( self, dmginfo )
     -- Damage Reduce
 
     if dmginfo:IsDamageType( DMG_BLAST ) then
-        Damage = 0.65 * Damage
+        Damage = CFG.Blast * Damage
     elseif IsSmallDamage then
         Damage = Glide_GetReducedDamage(self, Damage)
     end
@@ -112,7 +115,7 @@ local function Glide_OnTakeDamage( self, dmginfo )
 
     local CurHealth = self:GetChassisHealth()
 
-    if IsSmallDamage and CurHealth <= 3.5 and CurHealth >= 1 then return end
+    if IsSmallDamage and CurHealth <= CFG.SmallKeepHealth and CurHealth >= 1 then return end
     if IsSmallDamage and Type == "armored" then return end
     if IsMeleeDamage and Type ~= "armored" then return end
 
@@ -129,9 +132,9 @@ local function Glide_OnTakeDamage( self, dmginfo )
     local fire_condition = false
 
     if self.VehicleType == VehicleTypes.MOTORCYCLE or self.VehicleType == VehicleTypes.BOAT then
-        fire_condition = (NewHealth / self.MaxChassisHealth) < 0.99 and self:WaterLevel() < 3 and self.CanCatchOnFire
+        fire_condition = (NewHealth / self.MaxChassisHealth) < CFG.FireHealthLight and self:WaterLevel() < 3 and self.CanCatchOnFire
     else
-        fire_condition = (NewHealth / self.MaxChassisHealth) < 0.45 and self:WaterLevel() < 3 and self.CanCatchOnFire
+        fire_condition = (NewHealth / self.MaxChassisHealth) < CFG.FireHealth and self:WaterLevel() < 3 and self.CanCatchOnFire
     end
 
     if fire_condition and not IsCollisionDamage then

@@ -22,6 +22,8 @@ local istable  = istable
 local isnumber = isnumber
 local IsValid  = IsValid
 
+local CFG = Reforger.DamageConfig.Simfphys -- live convars, see reforger_bdamage_convars.lua
+
 -- ConVars
 local playerDamageConvar = GetConVar("sv_simfphys_playerdamage")
 local damageConvar = GetConVar("sv_simfphys_enabledamage")
@@ -30,8 +32,8 @@ local function Simfphys_RewriteProjectileDamage(proj)
 	if not IsValid(proj) then return end
 
 	if proj.Damage and proj.BlastDamage then
-		proj.Damage = 0.15 * proj.Damage
-		proj.BlastDamage = 0.15 * proj.BlastDamage
+		proj.Damage = CFG.Projectile * proj.Damage
+		proj.BlastDamage = CFG.Projectile * proj.BlastDamage
 	end
 end
 
@@ -65,11 +67,11 @@ local function Simfphys_OnTakeDamage(self, dmginfo)
 
 	if (LVS and Type == DMG_AIRBOAT) or dmginfo:IsDamageType(DMG_BLAST) then
 		Type = DMG_DIRECT
-		Damage = 0.75 * Damage
+		Damage = CFG.Blast * Damage
 	end
 
 	if IsSmallDamage then
-		Damage = math.Rand(2, 5)
+		Damage = math.Rand(CFG.SmallMin, CFG.SmallMax)
 	end
 
 	if playerDamageConvar:GetBool() and IsFireDamage then
@@ -86,19 +88,19 @@ local function Simfphys_OnTakeDamage(self, dmginfo)
 
 	if IsSmallDamage and self.IsArmored then return end
 
-	if IsExplosion and (OldHP / MaxHP) < 0.3 and math.random() < 0.4 then
+	if IsExplosion and (OldHP / MaxHP) < CFG.InnerFireHealth and math.random() < CFG.InnerFireChance then
 		if not self:IsOnFire() then
 			ignitelimited(self)
 			devlog("Inner Fire started on Simfphys vehicle!")
 		end
 	end
 
-	if IsSmallDamage and OldHP <= 3.5 and OldHP >= 1 then return end
+	if IsSmallDamage and OldHP <= CFG.SmallKeepHealth and OldHP >= 1 then return end
 
 	self:ApplyDamage(Damage, Type)
 
 	local NewHP = self:GetCurHealth()
-	if (NewHP / MaxHP) < 0.15 then
+	if (NewHP / MaxHP) < CFG.CriticalHealth then
 		CriticalHit = true
 	end
 
@@ -108,7 +110,7 @@ local function Simfphys_OnTakeDamage(self, dmginfo)
 		net.Send(self.LastAttacker)
 	end
 
-	if (NewHP / MaxHP) < 0.135 and not self:IsOnFire() and not IsExplosion then
+	if (NewHP / MaxHP) < CFG.FireHealth and not self:IsOnFire() and not IsExplosion then
 		ignitelimited(self)
 	end
 end
@@ -126,8 +128,6 @@ local function Spark( pos , normal , snd )
 end
 
 -- IN MAIN CHANGES IS THAT COLLISION WILL SEND DMG_CRUSH NOT DMG_GENERIC
-local COLLISION_DAMAGE_SCALE = 0.15
-
 local function Simfphys_PhysicsCollide(self, data, physobj)
 	if runhook("simfphysPhysicsCollide", self, data, physobj) then return end
 
@@ -140,7 +140,7 @@ local function Simfphys_PhysicsCollide(self, data, physobj)
 		end
 	end
 
-	if data.Speed > 60 and data.DeltaTime > 0.2 then
+	if data.Speed > CFG.SpeedMin and data.DeltaTime > CFG.CollisionDelay then
 		local pos = data.HitPos
 		local damageType = DMG_CRUSH
 
@@ -150,7 +150,7 @@ local function Simfphys_PhysicsCollide(self, data, physobj)
 
 		local function applyCollisionDamage(damageAmount)
 			local dmginfo = DamageInfo()
-			dmginfo:SetDamage(damageAmount * COLLISION_DAMAGE_SCALE)
+			dmginfo:SetDamage(damageAmount * CFG.CollisionScale)
 			dmginfo:SetDamageType(damageType)
 			dmginfo:SetAttacker(self)
 			dmginfo:SetInflictor(self)
@@ -161,24 +161,24 @@ local function Simfphys_PhysicsCollide(self, data, physobj)
 			self:TakeDamageInfo(dmginfo)
 		end
 
-		if data.Speed > 1000 then
+		if data.Speed > CFG.SpeedHard then
 			Spark(pos, data.HitNormal, "MetalVehicle.ImpactHard")
-			self:HurtPlayers(5)
-			applyCollisionDamage((data.Speed / 7) * simfphys.DamageMul)
+			self:HurtPlayers(CFG.HurtHard)
+			applyCollisionDamage((data.Speed / CFG.DivHard) * simfphys.DamageMul)
 		else
 			Spark(pos, data.HitNormal, "MetalVehicle.ImpactSoft")
 
-			if data.Speed > 250 then
+			if data.Speed > CFG.SpeedLight then
 				if not (IsValid(hitEnt) and hitEnt:IsPlayer()) then
 					if simfphys.DamageMul > 1 then
-						applyCollisionDamage((data.Speed / 28) * simfphys.DamageMul)
+						applyCollisionDamage((data.Speed / CFG.DivLight) * simfphys.DamageMul)
 					end
 				end
 			end
 
-			if data.Speed > 500 then
-				self:HurtPlayers(2)
-				applyCollisionDamage((data.Speed / 14) * simfphys.DamageMul)
+			if data.Speed > CFG.SpeedMedium then
+				self:HurtPlayers(CFG.HurtMedium)
+				applyCollisionDamage((data.Speed / CFG.DivMedium) * simfphys.DamageMul)
 			end
 		end
 	end

@@ -42,21 +42,10 @@ local IsValid  = IsValid
 local rand     = math.Rand
 local randm    = math.random
 
-local LVS_DamageReducing = {
-    light = 1.25,
-    plane = 1.8,
-    helicopter = 1.2,
-    armored = 1.2,
-    undefined = 1
-}
-
-local LVS_InstantKillChance = {
-    light = 0.85,
-    plane = 0.7,
-    helicopter = 0.5,
-    armored = 0,
-    undefined = 1
-}
+-- Live convar tables, see reforger/shared/reforger_bdamage_convars.lua
+local CFG = Reforger.DamageConfig.LVS
+local LVS_DamageReducing = Reforger.DamageConfig.LVSDamage
+local LVS_InstantKillChance = Reforger.DamageConfig.LVSInstantKill
 
 local innerFireChance = Reforger.Convar("damage.chance.innerfire")
 local explodeChanceArmored = Reforger.Convar("damage.chance.explode.armored")
@@ -153,7 +142,7 @@ local function LVS_HandleGib(self)
     end
 
     if allowfreeze then
-        timer.Simple(5, function()
+        timer.Simple(CFG.GibFreezeDelay, function()
             if not IsValid(self) then return end
             local physObj = self:GetPhysicsObject()
             if IsValid(physObj) then
@@ -235,9 +224,9 @@ local function LVS_CalcDamage(self, dmginfo)
             handleRayDamage(self, dmginfo)
         end
 
-        if isFireDamage and originalDamage >= 70 and self.ReforgerExplode then
+        if isFireDamage and originalDamage >= CFG.CookoffDamage and self.ReforgerExplode then
             self.ExplodedAlready = false
-            timer.Simple(rand(5, 20), function()
+            timer.Simple(rand(CFG.WreckDelayMin, CFG.WreckDelayMax), function()
                 if not IsValid(self) then return end
                 self:ReforgerExplode()
             end)
@@ -260,12 +249,12 @@ local function LVS_CalcDamage(self, dmginfo)
     if IsValid(engine) then
         engineHP = engine:GetHP()
         engineMaxHP = engine:GetMaxHP()
-        engineIsDying = (engineHP / engineMaxHP) < 0.35
+        engineIsDying = (engineHP / engineMaxHP) < CFG.EngineDying
     end
 
     local maxHP = self:GetMaxHP()
     local curHP = self:GetHP()
-    local vehicleIsDying = (curHP / maxHP) < 0.15
+    local vehicleIsDying = (curHP / maxHP) < CFG.VehicleDying
 
     damage = LVS_StartReduceDamage(self, dmginfo:GetDamage(), vehType, isExplosion)
 
@@ -275,20 +264,20 @@ local function LVS_CalcDamage(self, dmginfo)
 
     if damageForce:Length() < self.DSArmorIgnoreForce and not isFireDamage then return end
     
-    if bit.band(dmgType, DMG_AIRBOAT) then damage = rand(0.085, 0.4) * damage end -- can add some random for nostalgia
+    if bit.band(dmgType, DMG_AIRBOAT) then damage = rand(CFG.RandomMin, CFG.RandomMax) * damage end -- can add some random for nostalgia
 
     if not isCollisionDamage then
         criticalHit = self:CalcComponentDamage(dmginfo)
 
-        if not isMine and (isExplosion or curHP < -10) and (engineIsDying or vehicleIsDying) and randm() < 0.5 then
-            self:StartInnerFire(1)
+        if not isMine and (isExplosion or curHP < CFG.InnerFireHealth) and (engineIsDying or vehicleIsDying) and randm() < CFG.InnerFireChance then
+            self:StartInnerFire(CFG.InnerFireShort)
         end
     end
 
     if not criticalHit and isExplosion and originalDamage > curHP then
         criticalHit = true
     
-        self:StartInnerFire(5)
+        self:StartInnerFire(CFG.InnerFireCritical)
     end
 
     
@@ -308,13 +297,13 @@ local function LVS_CalcDamage(self, dmginfo)
             applyPlayersDamage(self, dmginfo)
         end
 
-        if randm() < 0.5 then
+        if randm() < CFG.FireAmmorack then
             damageAmmoracks(self, dmginfo)
             devlog("Ammmo rack take damage", dmginfo)
         end
 
-        if randm() < 0.85 then
-            local partDamage = math.min(0.5 * damage, 100)
+        if randm() < CFG.FirePartsChance then
+            local partDamage = math.min(CFG.FirePartsScale * damage, CFG.PartsMax)
             damageParts(self, partDamage)
         end
     end
@@ -326,7 +315,7 @@ local function LVS_CalcDamage(self, dmginfo)
         local shouldClamp = false
 
         if damage > curHP and not vehicleIsDying and not isAmmorackDestroyed then
-            damage = math.Clamp(damage, curHP * 0.1, curHP * 0.95)
+            damage = math.Clamp(damage, curHP * CFG.OneShotMin, curHP * CFG.OneShotMax)
         elseif isMine then
             local mineMultiplier = safefloat("damage.mine.multiplier", 0.25)
             local mineMaxDamage = safefloat("damage.mine.max", 100)
@@ -337,41 +326,41 @@ local function LVS_CalcDamage(self, dmginfo)
         end
     end
 
-    if not criticalHit and isSmallDamage then damage = math.max(damage * 0.325, 0.5) end
+    if not criticalHit and isSmallDamage then damage = math.max(damage * CFG.SmallScale, CFG.SmallMin) end
 
     -- Damage Clamping
     if not isAmmorackDestroyed and not self:IsOnFire() and (engineIsDying or vehicleIsDying) then
         -- if damage is more than curHp for 60% then not damage components
-        if damage < (curHP * 0.6) and randm() < 0.5 and not isMine then
-            local partDamage = math.min(0.95 * damage, 100)
+        if damage < (curHP * CFG.DyingPartsLimit) and randm() < CFG.DyingPartsChance and not isMine then
+            local partDamage = math.min(CFG.DyingPartsScale * damage, CFG.PartsMax)
             damageParts(self, partDamage)
         end
 
-        damage = 0.085 * damage
+        damage = CFG.DyingScaleParts * damage
 
-    elseif (not isFireDamage or not self:IsOnFire()) and (engineIsDying or vehicleIsDying) then damage = 0.1 * damage end
+    elseif (not isFireDamage or not self:IsOnFire()) and (engineIsDying or vehicleIsDying) then damage = CFG.DyingScaleOther * damage end
 
-    if damage < 10 and not isSmallDamage then damage = 1.5 * damage end
+    if damage < CFG.WeakLimit and not isSmallDamage then damage = CFG.WeakScale * damage end
 
     if vehicleIsDying and not criticalHit and not isFireDamage then
-        damage = 0.85 * damage
+        damage = CFG.DyingScaleFinal * damage
     end
 
     --------------------------- In LVS standard ammorack gives 100 damage when it destroyes
     --------------------------- Means ammorack doesn't exists but is giving damage (bug that I found while playing with tanks)
 
     if not isAmmorackDestroyed then
-        isAmmorackDestroyed = (isArmored and isFireDamage and originalDamage >= 70)
+        isAmmorackDestroyed = (isArmored and isFireDamage and originalDamage >= CFG.CookoffDamage)
     end
 
     if isAmmorackDestroyed then
         if vehicleIsDying then
-            damage = damage * 1
+            damage = damage * CFG.CookoffScaleDying
         else
-            damage = damage * 1.5
+            damage = damage * CFG.CookoffScale
         end
 
-        if not isMine and randm() < 0.25 then self:StartInnerFire(5) end
+        if not isMine and randm() < CFG.CookoffFireChance then self:StartInnerFire(CFG.InnerFireCritical) end
     end
     
     -- Apply damage
@@ -395,7 +384,7 @@ local function LVS_CalcDamage(self, dmginfo)
         net.Send(self:GetEveryone())
     end
 
-    if engineIsDying and (newHP / maxHP) < 0.1 then ignitelimited(self) end
+    if engineIsDying and (newHP / maxHP) < CFG.FireEngineHealth then ignitelimited(self) end
 
     if self.GonnaDestroyed == true then return end
 
@@ -417,7 +406,7 @@ local function LVS_CalcDamage(self, dmginfo)
             self.NotExploded = true
             self:SetAI(false)
             self:SetAIGunners(false)
-            self:StartInnerFire(8, true)
+            self:StartInnerFire(CFG.InnerFireWreck, true)
             
             self:PreExplode(1)
 
@@ -455,7 +444,7 @@ local function LVS_CalcDamage(self, dmginfo)
         end
 
         local isInstantKill = (isExplosion and randm() < LVS_InstantKillChance[vehType]) or originalDamage > maxHP
-        local explodeDelay = math.Clamp((self:GetVelocity():Length() - 200) / 200, 1.5, 16)
+        local explodeDelay = math.Clamp((self:GetVelocity():Length() - CFG.ExplodeSpeed) / CFG.ExplodeSpeed, CFG.ExplodeDelayMin, CFG.ExplodeDelayMax)
 
         if isInstantKill then
             explodeDelay = 0
@@ -463,17 +452,17 @@ local function LVS_CalcDamage(self, dmginfo)
 
         if explodeDelay > 0 and not isMine then
             if vehType == "light" and isExplosion then
-                self:StartInnerFire(1, true)
+                self:StartInnerFire(CFG.InnerFireShort, true)
             end
 
             if isArmored then
                 if isFireDamage and not isAmmorackDestroyed then
-                    explodeDelay = (explodeDelay + 1) * 4
+                    explodeDelay = (explodeDelay + 1) * CFG.ExplodeFireScale
                 end
 
                 if not isAmmorackDestroyed then
-                    self:StartInnerFire(4, true)
-                    explodeDelay = rand(10, 15)
+                    self:StartInnerFire(CFG.InnerFireArmored, true)
+                    explodeDelay = rand(CFG.ExplodeArmorMin, CFG.ExplodeArmorMax)
                 end
             end
         end
