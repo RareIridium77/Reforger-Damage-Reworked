@@ -66,20 +66,6 @@ local function IsValidPlayer(a)
     return IsValid(a) and a:IsPlayer()
 end
 
-local function LVS_OnTakeDamage(self, dmginfo)
-    if not self:IsInitialized() then return end
-
-    local attacker = dmginfo:GetAttacker()
-
-    fixDamageForce(dmginfo, attacker, self)
-
-    self:CalcShieldDamage( dmginfo )
-	self:CalcDamage( dmginfo )
-
-	self:TakePhysicsDamage( dmginfo ) 
-	self:OnAITakeDamage( dmginfo )
-end
-
 local function IsArmored(ent)
     return IsValid(ent) and ent.reforgerType == "armored"
 end
@@ -198,6 +184,9 @@ local function LVS_StartReduceDamage(self, damage, vehType, isExplosion)
 end
 
 local function LVS_CalcDamage(self, dmginfo)
+    if not self:IsInitialized() then return end
+    fixDamageForce(dmginfo, dmginfo:GetAttacker(), self)
+
     if dmginfo:IsDamageType(self.DSArmorIgnoreDamageType) then return end
 
     local originalDamage = dmginfo:GetDamage()
@@ -535,7 +524,6 @@ local function LVS_RewriteDamageSystem(ent)
 
     ent.RemoveAllDecals = function() end
 
-    ent.OnTakeDamage = LVS_OnTakeDamage
     ent.CalcDamage = LVS_CalcDamage
 
     ent.StartInnerFire = LVS_TryStartInnerFire

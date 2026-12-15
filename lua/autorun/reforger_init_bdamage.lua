@@ -57,10 +57,8 @@ local function Reforger_DamageModule()
             continue
         end
 
-        if istable(funcs) and isfunction(funcs[1]) then
-            rafunc(b .. "_RewroteDamage", funcs[1])
-            devlog("[Reforger] Damage hook loaded: " .. b)
-        end
+        rafunc(b .. "_RewroteDamage", funcs[1])
+        devlog("[Reforger] Damage hook loaded: " .. b)
     end
 end
 
