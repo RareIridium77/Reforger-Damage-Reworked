@@ -14,4 +14,5 @@ Settings: spawn menu, tab Reforger
 - Realistic behavior with balance in mind
 
 ## License:
-You can freely use and modify this base within your GMod projects, but attribution is appreciated.
+MIT, see [LICENSE](LICENSE). Use it, change it, reupload it, but keep the author and the license text.  
+The function `Spark` comes from [Simfphys](https://github.com/SpaxscE/simfphys_base) and belongs to its author.
