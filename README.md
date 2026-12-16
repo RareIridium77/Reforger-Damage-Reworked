@@ -4,6 +4,8 @@ This addon is avaliable on [Steam](https://steamcommunity.com/sharedfiles/filede
 
 Needs Reforger Base 0.6.0 or newer.
 
+Settings: spawn menu, tab Reforger
+
 ## Features:
 - Reworked component damage (LVS)
 - Inner fire, ammo fire & rupture
