@@ -2,6 +2,8 @@
 
 This addon is avaliable on [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3522971832)
 
+Needs Reforger Base 0.6.0 or newer.
+
 ## Features:
 - Reworked component damage (LVS)
 - Inner fire, ammo fire & rupture
