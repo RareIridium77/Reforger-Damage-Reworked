@@ -2,7 +2,10 @@
 
 This addon is avaliable on [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3522971832)
 
-Needs Reforger Base 0.6.0 or newer.
+Needs Reforger Base 0.8.1 or newer ([Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3516478641), [GitHub](https://github.com/RareIridium77/Reforger-Base)) and at least one of LVS, Glide or Simfphys.
+
+## Install
+Subscribe on Steam, or put this folder and Reforger Base into `garrysmod/addons` and restart the game or the server.
 
 Settings: spawn menu, tab Reforger
 

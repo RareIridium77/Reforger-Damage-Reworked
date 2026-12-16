@@ -1,0 +1,14 @@
+{
+    "title": "[Reforger] Reworked Damage System",
+    "type": "vehicle",
+    "tags": [
+        "realism",
+        "roleplay"
+    ],
+    "ignore": [
+        "*.md",
+        "LICENSE",
+        ".git*",
+        "*.psd"
+    ]
+}

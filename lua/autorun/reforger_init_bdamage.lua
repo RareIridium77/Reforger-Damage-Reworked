@@ -10,6 +10,18 @@
 
 if CLIENT then return end -- This file is for server-side only
 
+if not istable(Reforger) or not Reforger.DevLog then
+    ErrorNoHalt("[Reforger] Damage Reworked needs Reforger Base 0.8.1 or newer: https://steamcommunity.com/sharedfiles/filedetails/?id=3516478641\n")
+
+    hook.Add("PlayerInitialSpawn", "Reforger.CheckPlayerFramework", function(ply)
+        timer.Simple(1, function()
+            if IsValid(ply) then ply:ChatPrint("[Reforger] Required Reforger Framework is missing. Please install it here: https://steamcommunity.com/sharedfiles/filedetails/?id=3516478641") end
+        end)
+    end)
+
+    return
+end
+
 local devlog = Reforger.DevLog
 local addmodule = Reforger.AddEntityModule
 local rafunc    = function(idf, func)
@@ -24,21 +36,9 @@ local ipairs = ipairs
 local isfunction = isfunction
 local stringReplace = string.Replace
 local fileExists = file.Exists
-local timerSimple = timer.Simple
 local IsValid = IsValid
 local addhook = hook.Add
 local safeint = Reforger.SafeInt
-
-local function Reforger_CheckPlayerFramework(ply)
-    timerSimple(1, function()
-        if not IsValid(ply) then return end
-
-        if not istable(_G.Reforger) then
-            ply:ChatPrint("[Reforger] Required Reforger Framework is missing. Please install it here: https://steamcommunity.com/sharedfiles/filedetails/?id=3516478641")
-        end
-    end)
-end
-addhook("PlayerInitialSpawn", "Reforger.CheckPlayerFramework", Reforger_CheckPlayerFramework)
 
 local function Reforger_DamageModule()
     if Reforger.Disabled == true then return end
@@ -71,8 +71,6 @@ local function Reforger_DamageModule()
         devlog("[Reforger] Damage hook loaded: " .. b)
     end
 end
-
-if not Reforger or Reforger.Disabled == true then return end
 
 local function IsPlayerBurning(ply)
     return gnwval(ply, "Bool", "IsBurning")
