@@ -1,3 +1,13 @@
+--[[-------------------------------------------------------------------------
+    [Reforger] Damage Reworked
+
+    Component damage for LVS, Glide and Simfphys.
+
+    Created by RareIridium77
+    https://github.com/RareIridium77
+
+-------------------------------------------------------------------------]]
+
 if CLIENT then return end -- This file is for server-side only
 
 local devlog = Reforger.DevLog

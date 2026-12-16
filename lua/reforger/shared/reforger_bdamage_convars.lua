@@ -1,3 +1,13 @@
+--[[-------------------------------------------------------------------------
+    [Reforger] Damage Reworked
+
+    Component damage for LVS, Glide and Simfphys.
+
+    Created by RareIridium77
+    https://github.com/RareIridium77
+
+-------------------------------------------------------------------------]]
+
 if SERVER and Reforger then
     local createCvar = Reforger.CreateConvar
     createCvar("gibs.physgun", "1", "Allow to pick up vehicle gibs with physgun (server)", 0, 1) -- new feature 2026-02

@@ -1,3 +1,13 @@
+--[[-------------------------------------------------------------------------
+    [Reforger] Damage Reworked
+
+    Component damage for LVS, Glide and Simfphys.
+
+    Created by RareIridium77
+    https://github.com/RareIridium77
+
+-------------------------------------------------------------------------]]
+
 if not Glide then return end
 
 local RDamage = Reforger.Damage

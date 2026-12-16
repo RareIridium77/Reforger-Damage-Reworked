@@ -1,3 +1,14 @@
+--[[-------------------------------------------------------------------------
+    [Reforger] Damage Reworked
+
+    Component damage for LVS, Glide and Simfphys.
+    Spark() is taken from Simfphys: https://github.com/SpaxscE/simfphys_base
+
+    Created by RareIridium77
+    https://github.com/RareIridium77
+
+-------------------------------------------------------------------------]]
+
 if not simfphys then return end
 
 local RDamage = Reforger.Damage
