@@ -54,6 +54,7 @@ if SERVER and Reforger then
         { "RandomMin",         "random.min",            0.085, "Minimal random multiplier of LVS bullets and shells", 0 },
         { "RandomMax",         "random.max",            0.4,   "Maximal random multiplier of LVS bullets and shells", 0 },
         { "OtherScale",        "other.scale",           1,     "Multiplier of everything else: collisions, explosions, fire, usual bullets. 0.25 = like before this setting", 0 },
+        { "ArmorReduction",    "armor.reduction",       1,     "Usual bullets do 10% of damage to LVS vehicles without heavy armor, like in LVS itself. The crew gets full damage. 1/0", 0, 1 },
         { "EngineDying",       "dying.engine",          0.35,  "Part of engine health below which the engine counts as dying", 0, 1 },
         { "VehicleDying",      "dying.vehicle",         0.15,  "Part of health below which the vehicle counts as dying", 0, 1 },
         { "DyingScaleParts",   "dying.scale",           0.085, "Damage multiplier for a dying vehicle that is not on fire", 0 },

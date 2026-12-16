@@ -183,6 +183,14 @@ local function LVS_StartReduceDamage(self, damage, vehType, isExplosion)
     return damage
 end
 
+-- The same as in LVS: usual bullets do 10% of damage to the hull and parts, not less than 1.
+local function LVS_GetArmorScale(self, dmginfo)
+    if CFG.ArmorReduction <= 0 or not dmginfo:IsDamageType(self.DSArmorDamageReductionType) then return 1 end
+
+    local damage = dmginfo:GetDamage()
+    return math.max(damage * self.DSArmorDamageReduction, 1) / damage
+end
+
 local function LVS_CalcDamage(self, dmginfo)
     if not self:IsInitialized() then return end
     fixDamageForce(dmginfo, dmginfo:GetAttacker(), self)
@@ -193,13 +201,7 @@ local function LVS_CalcDamage(self, dmginfo)
     if originalDamage <= 0 then return end
     
     local damage = originalDamage
-
-    if dmginfo:IsDamageType(self.DSArmorDamageReductionType) then
-        if damage ~= 0 then
-            dmginfo:ScaleDamage(self.DSArmorDamageReduction)
-            dmginfo:SetDamage(math.max(damage, 1))
-        end
-    end
+    local armorScale = LVS_GetArmorScale(self, dmginfo)
 
     local vehType = getvehtype(self) -- always return or cahce or recache
     local dmgType = dmginfo:GetDamageType()
@@ -262,7 +264,7 @@ local function LVS_CalcDamage(self, dmginfo)
     local curHP = self:GetHP()
     local vehicleIsDying = (curHP / maxHP) < CFG.VehicleDying
 
-    damage = LVS_StartReduceDamage(self, dmginfo:GetDamage(), vehType, isExplosion)
+    damage = LVS_StartReduceDamage(self, originalDamage * armorScale, vehType, isExplosion)
 
     if damage <= 0 then return end
 
@@ -278,7 +280,9 @@ local function LVS_CalcDamage(self, dmginfo)
     end
 
     if not isCollisionDamage then
+        dmginfo:ScaleDamage(armorScale)
         criticalHit = self:CalcComponentDamage(dmginfo)
+        dmginfo:ScaleDamage(1 / armorScale) -- the crew and rotors get the full damage
 
         if not isMine and (isExplosion or curHP < CFG.InnerFireHealth) and (engineIsDying or vehicleIsDying) and randm() < CFG.InnerFireChance then
             self:StartInnerFire(CFG.InnerFireShort)
@@ -335,7 +339,8 @@ local function LVS_CalcDamage(self, dmginfo)
         end
     end
 
-    if not criticalHit and isSmallDamage then damage = math.max(damage * CFG.SmallScale, CFG.SmallMin) end
+    -- Bullets that are already reduced by the armor of LVS are not reduced twice.
+    if not criticalHit and isSmallDamage and armorScale == 1 then damage = math.max(damage * CFG.SmallScale, CFG.SmallMin) end
 
     -- Damage Clamping
     if not isAmmorackDestroyed and not self:IsOnFire() and (engineIsDying or vehicleIsDying) then
