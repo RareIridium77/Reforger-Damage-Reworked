@@ -23,8 +23,7 @@ local ignitelimited = RDamage.IgniteLimited
 local stopignitelimited = RDamage.StopLimitedFire
 
 local isfiredamage = RDamage.IsFireDamageType
--- Needs fresh Reforger Base, without it bullets in a burning vehicle hit everyone like before.
-local isbulletdamage = RDamage.IsBulletDamageType or function() return false end
+local iscrewfire = RDamage.IsCrewFireDamageType or isfiredamage -- old Reforger Base
 local issmalldamage = RDamage.IsSmallDamageType
 local ismeleedamage = RDamage.IsMeleeDamageType
 local iscollisiondamage = RDamage.IsCollisionDamageType
@@ -209,7 +208,7 @@ local function LVS_CalcDamage(self, dmginfo)
     local isExplosion       = dmginfo:IsExplosionDamage()
     
     local isFireDamage      = isfiredamage(self, dmgType)
-    local isCrewFire        = isFireDamage and not isbulletdamage(dmgType) -- bullets in a burning vehicle hit only who they hit
+    local isCrewFire        = iscrewfire(self, dmgType) -- bullets and explosions in a burning vehicle hit only who they hit
     local isCollisionDamage = iscollisiondamage(dmgType)
     local isSmallDamage     = issmalldamage(dmgType)
     local isMeleeDamage     = ismeleedamage(dmgType)
@@ -225,14 +224,8 @@ local function LVS_CalcDamage(self, dmginfo)
     
     if self.NotExploded and not self.GonnaExplode then
         if isCrewFire then
-            local pDamage = DamageInfo()
-            pDamage:SetDamage(rand(1, 5))
-            pDamage:SetDamagePosition(self:GetPos())
-            pDamage:SetDamageForce(VectorRand(1, 2))
-            pDamage:SetDamageType(DMG_AIRBOAT)
-
             applyPlayersDamage(self, dmginfo)
-            damageParts(self, pDamage)
+            damageParts(self, rand(1, 5))
         else  
             handleRayDamage(self, dmginfo)
         end
@@ -277,7 +270,12 @@ local function LVS_CalcDamage(self, dmginfo)
 
     if damageForce:Length() < self.DSArmorIgnoreForce and not isFireDamage then return end
     
-    if bit.band(dmgType, DMG_AIRBOAT) then damage = rand(CFG.RandomMin, CFG.RandomMax) * damage end -- can add some random for nostalgia
+    -- DMG_AIRBOAT: bullets and shells of LVS
+    if bit.band(dmgType, DMG_AIRBOAT) ~= 0 then
+        damage = rand(CFG.RandomMin, CFG.RandomMax) * damage
+    else
+        damage = CFG.OtherScale * damage
+    end
 
     if not isCollisionDamage then
         criticalHit = self:CalcComponentDamage(dmginfo)
@@ -569,8 +567,6 @@ hook.Add("CanPlayerEnterVehicle", "Reforger.LVS_CannotEnterVehicle", function(pl
         runhook("Reforger.LVS_CannotEnterNotExploded", ply, veh)
         return false 
     end
-
-    return true
 end)
 
 hook.Add("LVS.IsEngineStartAllowed", "Reforger.LVS_CannotStartEngineNotExploded", function(veh)

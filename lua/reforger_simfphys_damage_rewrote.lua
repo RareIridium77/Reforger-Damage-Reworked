@@ -14,8 +14,7 @@ if not simfphys then return end
 local RDamage = Reforger.Damage
 
 local isfiredamage = RDamage.IsFireDamageType
--- Needs fresh Reforger Base, without it bullets in a burning vehicle hit everyone like before.
-local isbulletdamage = RDamage.IsBulletDamageType or function() return false end
+local iscrewfire = RDamage.IsCrewFireDamageType or isfiredamage -- old Reforger Base
 local issmalldamage = RDamage.IsSmallDamageType
 
 local ignitelimited = RDamage.IgniteLimited
@@ -60,7 +59,7 @@ local function Simfphys_OnTakeDamage(self, dmginfo)
 	local Type          = dmginfo:GetDamageType()
 	local IsExplosion   = dmginfo:IsExplosionDamage()
 	local IsFireDamage  = isfiredamage(self, Type)
-	local IsBullet      = isbulletdamage(Type)
+	local IsCrewFire    = iscrewfire(self, Type) -- before Type is changed below
 	local IsSmallDamage = issmalldamage(Type)
 
 	local CriticalHit   = false
@@ -88,7 +87,7 @@ local function Simfphys_OnTakeDamage(self, dmginfo)
 		Damage = math.Rand(CFG.SmallMin, CFG.SmallMax)
 	end
 
-	if playerDamageConvar:GetBool() and IsFireDamage and not IsBullet then
+	if playerDamageConvar:GetBool() and IsCrewFire then
 		applyPlayersDamage(self, dmginfo)
 	end
 
