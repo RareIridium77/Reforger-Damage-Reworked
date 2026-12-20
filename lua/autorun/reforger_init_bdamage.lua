@@ -43,6 +43,11 @@ local safeint = Reforger.SafeInt
 local function Reforger_DamageModule()
     if Reforger.Disabled == true then return end
 
+    if Reforger.Lite then
+        Reforger.Log("Damage Reworked is off: no vehicle base.")
+        return
+    end
+
     local bases = { "lvs", "glide", "simfphys" }
     local template = "reforger_#_damage_rewrote.lua"
 
