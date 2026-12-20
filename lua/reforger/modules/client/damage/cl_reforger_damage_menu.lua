@@ -11,9 +11,31 @@
 if not Reforger.Menu then return end -- old Reforger Base, no menu
 
 -- Prefixes are exact on purpose: Base also has convars that start with "damage"
+-- Sections of the window, main ones are shown first.
+local SECTIONS = {
+    { title = "LVS", prefixes = { "damage.lvs" },
+        main = { "damage.lvs.other.scale", "damage.lvs.armor.reduction", "damage.lvs.random.min", "damage.lvs.random.max", "damage.lvs.small.scale" } },
+    { title = "Glide", prefixes = { "damage.glide" },
+        main = { "damage.glide.blast", "damage.glide.fire.health", "damage.glide.small.keephealth", "damage.glide.engine.motorcycle" } },
+    { title = "Simfphys", prefixes = { "damage.simfphys" },
+        main = { "damage.simfphys.projectile", "damage.simfphys.blast", "damage.simfphys.collision.scale", "damage.simfphys.fire.health" } },
+    { title = "Mines and chances", prefixes = { "damage.mine", "damage.chance" } },
+    { title = "Gibs", prefixes = { "gibs" } },
+}
+
+-- Quick menu on C.
+local QUICK = {
+    { convar = "gibs.keep" },
+    { convar = "gibs.physgun" },
+    { convar = "damage.lvs.other.scale" },
+}
+
 Reforger.Menu.AddPage("damage", {
     title = "Damage Reworked",
     order = 20,
+    icon = "icon16/bomb.png",
+    sections = SECTIONS,
+    quick = QUICK,
     prefixes = {
         "gibs", "damage.mine", "damage.chance", "damage.lvs", "damage.glide", "damage.simfphys",
     },
