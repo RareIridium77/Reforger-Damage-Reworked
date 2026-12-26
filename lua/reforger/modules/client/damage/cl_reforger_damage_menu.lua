@@ -19,6 +19,7 @@ local SECTIONS = {
         main = { "damage.glide.blast", "damage.glide.fire.health", "damage.glide.small.keephealth", "damage.glide.engine.motorcycle" } },
     { title = "Simfphys", prefixes = { "damage.simfphys" },
         main = { "damage.simfphys.projectile", "damage.simfphys.blast", "damage.simfphys.collision.scale", "damage.simfphys.fire.health" } },
+    { title = "Fire", prefixes = { "damage.fire" }, main = { "damage.fire.crew.scale" } },
     { title = "Mines and chances", prefixes = { "damage.mine", "damage.chance" } },
     { title = "Gibs", prefixes = { "gibs" } },
 }
@@ -37,6 +38,6 @@ Reforger.Menu.AddPage("damage", {
     sections = SECTIONS,
     quick = QUICK,
     prefixes = {
-        "gibs", "damage.mine", "damage.chance", "damage.lvs", "damage.glide", "damage.simfphys",
+        "gibs", "damage.mine", "damage.chance", "damage.fire", "damage.lvs", "damage.glide", "damage.simfphys",
     },
 })

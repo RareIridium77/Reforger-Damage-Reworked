@@ -25,7 +25,7 @@ local issmalldamage = RDamage.IsSmallDamageType
 local ismeleedamage = RDamage.IsMeleeDamageType
 
 local handleCollisionDamage = RDamage.HandleCollisionDamage
-local applyPlayersDamage = RDamage.ApplyPlayersDamage
+local applyPlayersDamage = RDamage.ApplyCrewFireDamage -- all calls here are fire
 local handleRayDamage = RDamage.HandleRayDamage
 local fixDamageForce = RDamage.FixDamageForce
 

@@ -22,7 +22,7 @@ local stopignitelimited = RDamage.StopLimitedFire
 
 local handleRayDamage = RDamage.HandleRayDamage
 local handleCollisionDamage = RDamage.HandleCollisionDamage
-local applyPlayersDamage = RDamage.ApplyPlayersDamage
+local applyPlayersDamage = RDamage.ApplyCrewFireDamage -- all calls here are fire
 local fixDamageForce = RDamage.FixDamageForce
 
 local devlog   = Reforger.DevLog

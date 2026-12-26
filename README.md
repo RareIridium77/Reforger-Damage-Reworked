@@ -12,6 +12,7 @@ Settings: spawn menu, tab Reforger
 ## Features:
 - Reworked component damage (LVS)
 - Inner fire, ammo fire & rupture
+- People in a burning vehicle have time to get out, `reforger.damage.fire.crew.scale`
 - Collision-based damage (like Arma Reforger)
 - Improved player damage system (head/body, armor, distance)
 - Realistic behavior with balance in mind

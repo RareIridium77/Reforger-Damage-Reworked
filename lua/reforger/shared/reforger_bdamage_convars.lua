@@ -95,6 +95,10 @@ if SERVER and Reforger then
         { "GibFreezeDelay",    "gibs.freeze.delay",     5,     "Delay before gibs are frozen, seconds", 0 },
     })
 
+    Config.Fire = convarTable("damage.fire", {
+        { "CrewScale", "crew.scale", 0.2, "How much damage of a vehicle fire the people inside get, bots and players. 1 = all of it", 0 },
+    })
+
     Config.Glide = convarTable("damage.glide", {
         { "SmallCar",         "small.car",         0.05,  "Small arms damage multiplier, cars", 0 },
         { "SmallMotorcycle",  "small.motorcycle",  0.05,  "Small arms damage multiplier, motorcycles", 0 },
