@@ -1,6 +1,6 @@
 ## Advanced Damage system for LVS, Glide and Simfphys based on [Reforger-Framework](https://github.com/RareIridium77/Reforger-Base)
 
-This addon is avaliable on [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3522971832)
+This addon is available on [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3522971832)
 
 Needs Reforger Base 0.8.1 or newer ([Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3516478641), [GitHub](https://github.com/RareIridium77/Reforger-Base)) and at least one of LVS, Glide or Simfphys.
 
