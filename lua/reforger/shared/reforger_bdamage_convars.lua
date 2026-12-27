@@ -11,9 +11,9 @@
 if SERVER and Reforger then
     local createCvar = Reforger.CreateConvar
     createCvar("gibs.physgun", "1", "Allow to pick up vehicle gibs with physgun (server)", 0, 1) -- new feature 2026-02
-    createCvar("gibs.keep", "1", "Keep vehicle gibs in your map (server)", 0, 1)
+    createCvar("gibs.keep", "1", "Keep vehicle gibs longer, see gibs.time and gibs.max (server)", 0, 1)
     createCvar("gibs.freeze", "0", "Freeze vehicle gibs (ONLY LVS)", 0, 1)
-    createCvar("gibs.delay", "30", "Delay to remove gibs (ONLY LVS)", 1, 120)
+    createCvar("gibs.delay", "30", "Delay to remove gibs when they are not kept (ONLY LVS)", 1, 120)
 
     createCvar("damage.mine.multiplier", "0.25", "1 - means full damage less value - less damage (server)", 0.01, 5)
     createCvar("damage.mine.max", "100", "Maximum damage for mines (server)", 1, 99999)
@@ -93,6 +93,11 @@ if SERVER and Reforger then
         { "ExplodeArmorMin",   "explode.armor.min",     10,    "Minimal explosion delay of armor with an intact ammorack, seconds", 0 },
         { "ExplodeArmorMax",   "explode.armor.max",     15,    "Maximal explosion delay of armor with an intact ammorack, seconds", 0 },
         { "GibFreezeDelay",    "gibs.freeze.delay",     5,     "Delay before gibs are frozen, seconds", 0 },
+    })
+
+    Config.Gibs = convarTable("gibs", {
+        { "Time", "time", 120, "Seconds kept gibs stay, 0 = until there are too many", 0 },
+        { "Max",  "max",  60,  "Kept gibs on the map, the oldest are removed first. 0 = no limit", 0 },
     })
 
     Config.Fire = convarTable("damage.fire", {

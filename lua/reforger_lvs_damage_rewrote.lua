@@ -134,8 +134,7 @@ local function LVS_HandleGib(self)
     local delaygb = safeint("gibs.delay")
     
     if allowgb then
-        self.reforgerGib = true
-        self.Think = function() return false end
+        Reforger.Damage.KeepGib(self)
     else
         timer.Simple(1, function()
             if not IsValid(self) then return end

@@ -214,9 +214,8 @@ local function Simfphys_RewriteDamageSystem(simfphys_obj)
 		local allowgb = safeint("gibs.keep") > 0
 
 		if allowgb then
-			simfphys_obj.reforgerGib = true
 			simfphys_obj:SetCollisionGroup(COLLISION_GROUP_VEHICLE)
-			simfphys_obj.Think = function() return false end
+			Reforger.Damage.KeepGib(simfphys_obj)
 		end
 		return
 	end

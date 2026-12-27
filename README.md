@@ -13,6 +13,7 @@ Settings: spawn menu, tab Reforger
 - Reworked component damage (LVS)
 - Inner fire, ammo fire & rupture
 - People in a burning vehicle have time to get out, `reforger.damage.fire.crew.scale`
+- Wrecks stay for a while and are removed then, `reforger.gibs.time` and `reforger.gibs.max`
 - Collision-based damage (like Arma Reforger)
 - Improved player damage system (head/body, armor, distance)
 - Realistic behavior with balance in mind

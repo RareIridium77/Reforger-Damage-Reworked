@@ -21,7 +21,7 @@ local SECTIONS = {
         main = { "damage.simfphys.projectile", "damage.simfphys.blast", "damage.simfphys.collision.scale", "damage.simfphys.fire.health" } },
     { title = "Fire", prefixes = { "damage.fire" }, main = { "damage.fire.crew.scale" } },
     { title = "Mines and chances", prefixes = { "damage.mine", "damage.chance" } },
-    { title = "Gibs", prefixes = { "gibs" } },
+    { title = "Gibs", prefixes = { "gibs" }, main = { "gibs.keep", "gibs.time", "gibs.max" } },
 }
 
 -- Quick menu on C.

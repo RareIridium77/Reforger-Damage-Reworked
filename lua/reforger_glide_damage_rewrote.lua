@@ -167,9 +167,8 @@ local function Glide_RewriteDamageSystem(glide_object)
         local allowgb = safeint("gibs.keep") > 0
 
         if allowgb then
-			glide_object.reforgerGib = true
             glide_object:SetCollisionGroup(COLLISION_GROUP_VEHICLE)
-            glide_object.Think = function() return false end
+            RDamage.KeepGib(glide_object)
         end
         return 
     end
