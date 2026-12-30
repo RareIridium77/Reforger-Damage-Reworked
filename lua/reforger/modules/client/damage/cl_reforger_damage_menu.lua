@@ -19,9 +19,9 @@ local SECTIONS = {
         main = { "damage.glide.blast", "damage.glide.fire.health", "damage.glide.small.keephealth", "damage.glide.engine.motorcycle" } },
     { title = "Simfphys", prefixes = { "damage.simfphys" },
         main = { "damage.simfphys.projectile", "damage.simfphys.blast", "damage.simfphys.collision.scale", "damage.simfphys.fire.health" } },
-    { title = "Fire", prefixes = { "damage.fire" }, main = { "damage.fire.crew.scale" } },
-    { title = "Mines and chances", prefixes = { "damage.mine", "damage.chance" } },
-    { title = "Gibs", prefixes = { "gibs" }, main = { "gibs.keep", "gibs.time", "gibs.max" } },
+    { title = "#reforger_damage_reworked.fire", prefixes = { "damage.fire" }, main = { "damage.fire.crew.scale" } },
+    { title = "#reforger_damage_reworked.mines_and_chances", prefixes = { "damage.mine", "damage.chance" } },
+    { title = "#reforger_damage_reworked.gibs", prefixes = { "gibs" }, main = { "gibs.keep", "gibs.time", "gibs.max" } },
 }
 
 -- Quick menu on C.
